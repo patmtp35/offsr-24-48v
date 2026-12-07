@@ -1,16 +1,29 @@
-# offsr 24 / 48 V — routeur solaire off-grid (composant de SeByDocKy, patché)
+# offsr 12 / 24 / 48 V — routeur solaire off-grid (composant de SeByDocKy, patché)
 
 Patch minimal du composant ESPHome `offsr` de [SeByDocKy/myESPhome](https://github.com/SeByDocKy/myESPhome)
-pour l'utiliser avec une **batterie 24 V ou 48 V** (flag `battery_nominal`).
+pour l'utiliser avec une **batterie 12 V, 24 V ou 48 V**. Version par défaut : la tension se choisit **dans l'interface**
+(sélecteur mémorisé en flash, bornes des curseurs ajustées à la volée grâce à `api_resync` de Seby). L'ancienne version,
+tension fixée à la compilation (flag `battery_nominal`, 24 ou 48 V), est conservée.
 
 | Dossier | Contenu |
 |---|---|
-| [`esphome/`](esphome/README.md) | **À utiliser tel quel** : composant `offsr` déjà patché + YAML complet + mode d'emploi |
+| [`esphome/`](esphome/README.md) | **À utiliser tel quel** : composant `offsr` déjà patché + YAML complet + mode d'emploi. YAML par défaut : `offroutsr-12-24-48v-standalone-runtime.yaml` (tension choisie à la volée) ; ancienne version : `offroutsr-24-48v-standalone.yaml` (24 ou 48 V fixé à la compilation) |
 | `patches/offsr-24-48v.patch` | le patch seul, appliqué sur le commit `12fb7b5` de Seby |
 | `apply.sh` | clone Seby, applique le patch, produit `build/components/offsr` |
 | [`boitier3d/`](boitier3d/README.md) | boîtier imprimé en 3D (OpenSCAD) |
 
 > Tout le mérite du composant revient à SeByDocKy. Voir la section *Licence* sur la provenance du code.
+
+## Version par défaut : tension 12 / 24 / 48 V choisie dans l'interface
+
+Le YAML [`esphome/offroutsr-12-24-48v-standalone-runtime.yaml`](esphome/offroutsr-12-24-48v-standalone-runtime.yaml) ajoute un
+sélecteur `battery_nominal` (12 V / 24 V / 48 V). Au changement de tension, les bornes des curseurs `starting` / `discharged` /
+`charged` s'ajustent (10–16 V, 20–32 V ou 40–64 V) et les trois seuils reprennent les valeurs par défaut de la nouvelle tension ;
+au redémarrage, tes réglages en flash sont conservés. Détails, limites et valeurs : [`esphome/README.md`](esphome/README.md).
+
+- Testée le 07/12/2026 (ESPHome 2026.11.2) : bascule des trois modes, bornes ajustées, seuils conservés après redémarrage.
+- Les seuils **12 V sont des valeurs supposées** : à valider avec ta batterie.
+- Chaque changement de tension déconnecte l'API quelques secondes : change-la routage désactivé.
 
 ## Pourquoi un patch
 
@@ -26,10 +39,11 @@ Dans le composant d'origine, les seuils de tension batterie sont **bornés en du
 Sur un 24 V, les curseurs ne peuvent donc pas descendre sous 45 V. Le patch élargit les bornes à 20–64 V
 (les deux tensions tiennent sur le même curseur) et choisit les défauts avec le flag `battery_nominal` (voir plus bas).
 Les bornes sont dans `components/offsr/number/__init__.py`, les défauts C++ dans `components/offsr/offsr.h`.
+Dans la version par défaut (tension choisie à la volée), ces bornes de 20–64 V sont ensuite resserrées à l'exécution selon la tension choisie.
 
 Les consignes en ampères (`charging/absorbing/floating_setpoint`) ne sont pas liées à la tension et ne sont pas modifiées.
 
-### Flag 24 V / 48 V (`battery_nominal`)
+### Flag 24 V / 48 V (`battery_nominal`) — version à tension fixe
 
 Le patch ajoute une option au composant `offsr`, sans changer le comportement par défaut (48 V = valeurs d'origine de Seby) :
 
@@ -91,14 +105,18 @@ external_components:
       type: local
       path: components
     components: [offsr]
-  - source: "github://SeByDocKy/myESPhome/"
+  - source: "github://SeByDocKy/myESPhome@main"
     components: [gp8403]
     refresh: 0s
+  - source: "github://SeByDocKy/myESPhome@main"   # version par défaut (tension choisie à la volée)
+    components: [api_resync]
+    refresh: 1d
 ```
 
-Un yaml complet d'exemple est dans `esphome/offroutsr-24-48v-standalone.yaml`
-(tout se règle dans les `substitutions:` en tête, sans `secrets.yaml` : voir [`esphome/README.md`](esphome/README.md)).
-Version ESPHome testée : 2026.9.1.
+Le yaml complet par défaut est `esphome/offroutsr-12-24-48v-standalone-runtime.yaml` ; l'ancienne version à tension fixe est
+`esphome/offroutsr-24-48v-standalone.yaml` (tout se règle dans les `substitutions:` en tête, sans `secrets.yaml` : voir
+[`esphome/README.md`](esphome/README.md)).
+Version ESPHome testée : 2026.11.2 pour la version par défaut (2026.9.1 pour l'ancienne, dont la source `victron_ble` ne compile plus en 2026.11).
 
 ## Schéma de câblage et photos
 
@@ -118,7 +136,7 @@ PZEM nu, module 230 V → USB fixé sur la plaque de séparation, LSA-H3P40YB su
 
 ESP32 DevKit (esp32dev) · DFRobot Gravity GP8403/GP8413 (DAC I2C 0-10 V) · Loncont LSA-H3P40YB
 (SSR à commande analogique 0-10 V) · PZEM-004T V4.0 (TTL) · SmartShunt Victron lu **en Bluetooth**
-(`esphome-victron_ble`) au lieu de l'UART.
+(`esphome-victron_ble`, fork `Kendzione` épinglé pour ESPHome ≥ 2026.11) au lieu de l'UART.
 Écran OLED 0,96" 128×64 I2C (marquage JMD0.96C, SSD1306 probable, adresse 0x3C) · dissipateur aluminium 110 × 75 mm
 pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
 
@@ -143,6 +161,7 @@ pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
   prolongés, et la charge finale (ballon 1200 W). PID (kp/ki/kd) réglé sur ampoule / radiateur bain d'huile, avec
   `ki = 0` et `kd = 0`.
 - Détection `thermostat_cut` non testée avec un vrai ballon à thermostat.
+- Version par défaut (tension à la volée) : bascule testée le 07/12/2026 ; régulation à tester sur batterie 48 V réelle le 08/12/2026.
 
 
 ## Licence

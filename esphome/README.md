@@ -1,11 +1,12 @@
-# ESPHome — routeur solaire off-grid `offsr` (batterie 24 V ou 48 V)
+# ESPHome — routeur solaire off-grid `offsr` (batterie 12 V, 24 V ou 48 V)
 
 Ce dossier est **prêt à compiler** : il contient le composant `offsr` de SeByDocKy déjà patché
 (flag 24 V / 48 V) et un YAML complet autonome (sans Home Assistant ou avec :) ).
 
 ```
 esphome/
-├── offroutsr-24-48v-standalone.yaml   # YAML complet du routeur
+├── offroutsr-12-24-48v-standalone-runtime.yaml   # YAML PAR DÉFAUT : tension 12/24/48 V choisie dans l'interface
+├── offroutsr-24-48v-standalone.yaml              # ancienne version : 24 ou 48 V fixé à la compilation
 └── components/
     └── offsr/                         # composant de Seby (commit 12fb7b5) + patch 24/48 V
 ```
@@ -44,12 +45,14 @@ Câblage du PZEM : le 220 V sur ses bornes L/N, la liaison TTL en plus, et **le 
 
 ## Installation
 
-1. Copie le dossier `esphome/` dans ta configuration ESPHome (ou seulement `components/offsr/` à côté de ton YAML).
+1. Copie le dossier `esphome/` dans ta configuration ESPHome (ou seulement `components/offsr/` à côté de ton YAML) et compile
+   `offroutsr-12-24-48v-standalone-runtime.yaml` (version par défaut ; l'ancienne `offroutsr-24-48v-standalone.yaml` reste disponible).
 2. Remplis les `substitutions:` en tête du YAML (il n'y a ni `secrets.yaml` ni `!secret`) : `wifi_ssid`, `wifi_password`,
    `ap_password`, `adress_ip`, `gateway_ip`, `dns_ip`, `smartshunt_mac`, `smartshunt_bindkey` (MAC et clé de liaison à lire
-   dans VictronConnect), ainsi que `battery_nominal`, `sensor_prefix` et le nom.
+   dans VictronConnect), ainsi que `battery_nominal` (choix initial ; ensuite c'est le sélecteur de l'interface qui décide), `sensor_prefix` et le nom.
 3. Mets tes coordonnées dans `sun:` (utile seulement si tu t'en sers dans des automatisations).
-4. Compile et flashe. Version ESPHome testée : 2026.9.1.
+4. Compile et flashe. Version ESPHome testée : 2026.11.2 (version par défaut) ; 2026.9.1 pour l'ancienne. Garde `log_level: "INFO"` :
+   en `VERBOSE`, le journal est saturé par l'écran et la compilation échoue sur `victron_ble`.
 
 **Sécurité réseau :** ce YAML n'active ni chiffrement de l'API ni mot de passe OTA, pour un routeur sur un réseau privé
 de confiance (et sans Home Assistant). Si l'ESP32 est sur un réseau partagé, ajoute `api: encryption:` et un mot de passe OTA.
@@ -70,7 +73,7 @@ Quatre lignes, rafraîchies chaque seconde :
 
 La police est téléchargée à la compilation (`gfonts://`) : il faut un accès internet sur la machine qui compile.
 
-## Flag 24 V / 48 V
+## Flag 24 V / 48 V (ancienne version, tension fixée à la compilation)
 
 ```yaml
 substitutions:
@@ -90,12 +93,12 @@ substitutions:
   la tension d'absorption de ton chargeur moins environ 0,2 V, et `starting` doit se placer au-dessus de la tension
   d'une batterie pleine au repos (~25,8 V). Mesure ton pack avant de t'y fier.
 
-## Variante : tension 12 / 24 / 48 V choisie à la volée
+## Version par défaut : tension 12 / 24 / 48 V choisie à la volée
 
 Fichier : [`offroutsr-12-24-48v-standalone-runtime.yaml`](offroutsr-12-24-48v-standalone-runtime.yaml). L'ancienne version
 (`offroutsr-24-48v-standalone.yaml`, tension fixée à la compilation par `battery_nominal`) est conservée telle quelle.
 
-La variante ajoute un sélecteur `<prefix>_battery_nominal` (12 V / 24 V / 48 V, mémorisé en flash) et utilise le composant
+Cette version ajoute un sélecteur `<prefix>_battery_nominal` (12 V / 24 V / 48 V, mémorisé en flash) et utilise le composant
 `api_resync` de SeByDocKy pour que les bornes des curseurs `starting` / `discharged` / `charged` suivent la tension choisie
 (10–16 V, 20–32 V ou 40–64 V). Au changement de tension, les trois seuils reprennent les valeurs par défaut de la nouvelle
 tension ; au redémarrage, tes réglages en flash sont conservés. Toutes les valeurs sont dans les `substitutions`
@@ -104,7 +107,7 @@ tension ; au redémarrage, tes réglages en flash sont conservés. Toutes les va
 - Testée le 07/12/2026 (ESPHome 2026.11.2) : bascule des trois modes, bornes ajustées, seuils conservés après redémarrage.
 - Les seuils **12 V sont des valeurs supposées** (gel / plomb, absorption ~14,2 V) : à valider avec ta batterie.
 - Chaque changement de tension déconnecte l'API quelques secondes (resync). Change-la routage désactivé.
-- Cette variante utilise `log_level: "INFO"` et le fork `Kendzione/esphome-victron_ble` (épinglé sur un commit) :
+- Cette version utilise `log_level: "INFO"` et le fork `Kendzione/esphome-victron_ble` (épinglé sur un commit) :
   la source `Fabian-Schmidt/esphome-victron_ble` ne compile plus avec ESPHome 2026.11 (`str_snprintf` supprimé).
   Avec `log_level: "VERBOSE"`, le fork échoue encore sur un `format_hex_pretty()` du fichier `victron_ble.cpp`.
 
