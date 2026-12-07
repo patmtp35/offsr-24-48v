@@ -90,6 +90,24 @@ substitutions:
   la tension d'absorption de ton chargeur moins environ 0,2 V, et `starting` doit se placer au-dessus de la tension
   d'une batterie pleine au repos (~25,8 V). Mesure ton pack avant de t'y fier.
 
+## Variante : tension 12 / 24 / 48 V choisie à la volée
+
+Fichier : [`offroutsr-24-48v-standalone-runtime.yaml`](offroutsr-24-48v-standalone-runtime.yaml). L'ancienne version
+(`offroutsr-24-48v-standalone.yaml`, tension fixée à la compilation par `battery_nominal`) est conservée telle quelle.
+
+La variante ajoute un sélecteur `<prefix>_battery_nominal` (12 V / 24 V / 48 V, mémorisé en flash) et utilise le composant
+`api_resync` de SeByDocKy pour que les bornes des curseurs `starting` / `discharged` / `charged` suivent la tension choisie
+(10–16 V, 20–32 V ou 40–64 V). Au changement de tension, les trois seuils reprennent les valeurs par défaut de la nouvelle
+tension ; au redémarrage, tes réglages en flash sont conservés. Toutes les valeurs sont dans les `substitutions`
+(`v12_*`, `v24_*`, `v48_*`).
+
+- Testée le 07/12/2026 (ESPHome 2026.11.2) : bascule des trois modes, bornes ajustées, seuils conservés après redémarrage.
+- Les seuils **12 V sont des valeurs supposées** (gel / plomb, absorption ~14,2 V) : à valider avec ta batterie.
+- Chaque changement de tension déconnecte l'API quelques secondes (resync). Change-la routage désactivé.
+- Cette variante utilise `log_level: "INFO"` et le fork `Kendzione/esphome-victron_ble` (épinglé sur un commit) :
+  la source `Fabian-Schmidt/esphome-victron_ble` ne compile plus avec ESPHome 2026.11 (`str_snprintf` supprimé).
+  Avec `log_level: "VERBOSE"`, le fork échoue encore sur un `format_hex_pretty()` du fichier `victron_ble.cpp`.
+
 ## Logique de régulation (à connaître avant de régler)
 
 - **Cible de courant** selon la tension : sous `discharged` → `charging_setpoint` ; entre `discharged` et `charged`
