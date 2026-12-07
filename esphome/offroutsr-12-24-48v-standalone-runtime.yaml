@@ -12,7 +12,7 @@
 # - api: sans chiffrement et ota: sans mot de passe (choix assumé pour un réseau
 #   privé de confiance) ; à renforcer si l'ESP32 est sur un réseau moins sûr.
 # - time: en sntp (aucune dépendance à Home Assistant pour l'heure).
-# - Le composant offsr patché est fourni dans components/offsr/ (voir README.md).
+# - Le composant offsr patché est téléchargé depuis le dépôt GitHub patmtp35/offsr-24-48v (une seule source de vérité).
 ##################################
 
 substitutions:
@@ -147,16 +147,19 @@ button:
       sorting_weight: 900
 
 ###################################
-### Composants externes (offsr patché en LOCAL + gp8403 de Seby)
+### Composants externes (offsr patché depuis GitHub + gp8403 de Seby)
 ###################################
 # offsr : version patchée 12/24/48 V (flag battery_nominal, bornes des seuils élargies à 10-64 V),
-# fournie dans le dossier "components/offsr/" à côté de ce yaml (voir README.md).
+# téléchargée depuis GitHub (patmtp35/offsr-24-48v, dossier esphome/components) : plus de copie locale à maintenir.
 # L'original de Seby borne ces 3 seuils à 45-60 V (pack ~48 V) : inutilisable tel quel en 24 V.
 external_components:
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/patmtp35/offsr-24-48v
+      ref: main            # ou l'identifiant d'un commit pour figer une version
+      path: esphome/components
     components: [offsr]
+    refresh: 1d            # "0s" pour re-télécharger à chaque compilation
 
   - source: "github://SeByDocKy/myESPhome@main"
     components: [gp8403]

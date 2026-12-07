@@ -98,14 +98,18 @@ patch -p1 < /chemin/vers/patches/offsr-24-48v.patch
 ou `./apply.sh` depuis ce dépôt (clone Seby figé sur le commit `12fb7b5`, patch, résultat dans `build/components/offsr`).
 `UPSTREAM_REF=main ./apply.sh` essaie la dernière version de Seby ; si le patch ne s'applique plus, c'est que `offsr` a changé en amont.
 
-Puis copie `components/offsr/` à côté de ton yaml ESPHome et déclare-le en local :
+Les YAML du dépôt téléchargent directement le composant patché depuis ce dépôt (une seule source de vérité, pas de copie
+locale à maintenir) :
 
 ```yaml
 external_components:
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/patmtp35/offsr-24-48v
+      ref: main            # ou l'identifiant d'un commit pour figer une version
+      path: esphome/components
     components: [offsr]
+    refresh: 1d            # "0s" pour re-télécharger à chaque compilation
   - source: "github://SeByDocKy/myESPhome@main"
     components: [gp8403]
     refresh: 0s

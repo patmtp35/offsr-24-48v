@@ -45,7 +45,8 @@ Câblage du PZEM : le 220 V sur ses bornes L/N, la liaison TTL en plus, et **le 
 
 ## Installation
 
-1. Copie le dossier `esphome/` dans ta configuration ESPHome (ou seulement `components/offsr/` à côté de ton YAML) et compile
+1. Copie le YAML dans ta configuration ESPHome (le composant `offsr` patché est téléchargé depuis ce dépôt GitHub, il n'y a pas
+   de dossier `components/` à copier ; pour travailler hors ligne, remplace la source par `type: local` + `path: components`) et compile
    `offroutsr-12-24-48v-standalone-runtime.yaml` (version par défaut ; l'ancienne `offroutsr-24-48v-standalone.yaml` reste disponible).
 2. Remplis les `substitutions:` en tête du YAML (il n'y a ni `secrets.yaml` ni `!secret`) : `wifi_ssid`, `wifi_password`,
    `ap_password`, `adress_ip`, `gateway_ip`, `dns_ip`, `smartshunt_mac`, `smartshunt_bindkey` (MAC et clé de liaison à lire
