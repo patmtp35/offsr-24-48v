@@ -51,7 +51,7 @@ Câblage du PZEM : le 220 V sur ses bornes L/N, la liaison TTL en plus, et **le 
    `ap_password`, `adress_ip`, `gateway_ip`, `dns_ip`, `smartshunt_mac`, `smartshunt_bindkey` (MAC et clé de liaison à lire
    dans VictronConnect), ainsi que `battery_nominal` (choix initial ; ensuite c'est le sélecteur de l'interface qui décide), `sensor_prefix` et le nom.
 3. Mets tes coordonnées dans `sun:` (utile seulement si tu t'en sers dans des automatisations).
-4. Compile et flashe. Version ESPHome testée : 2026.11.2 (version par défaut) ; 2026.9.1 pour l'ancienne. Garde `log_level: "INFO"` :
+4. Compile et flashe. Version ESPHome testée : 2026.11.2 (version par défaut) ; l'ancienne version a été testée en 2026.9.1 puis mise à jour de la même façon (source `victron_ble` et `log_level`), sans recompilation depuis. Garde `log_level: "INFO"` :
    en `VERBOSE`, le journal est saturé par l'écran et la compilation échoue sur `victron_ble`.
 
 **Sécurité réseau :** ce YAML n'active ni chiffrement de l'API ni mot de passe OTA, pour un routeur sur un réseau privé

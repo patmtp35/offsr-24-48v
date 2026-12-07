@@ -116,7 +116,7 @@ external_components:
 Le yaml complet par défaut est `esphome/offroutsr-12-24-48v-standalone-runtime.yaml` ; l'ancienne version à tension fixe est
 `esphome/offroutsr-24-48v-standalone.yaml` (tout se règle dans les `substitutions:` en tête, sans `secrets.yaml` : voir
 [`esphome/README.md`](esphome/README.md)).
-Version ESPHome testée : 2026.11.2 pour la version par défaut (2026.9.1 pour l'ancienne, dont la source `victron_ble` ne compile plus en 2026.11).
+Version ESPHome testée : 2026.11.2 pour la version par défaut (l'ancienne version, tension fixe, utilise la même source `victron_ble` et le même `log_level: "INFO"` ; elle n'a pas été recompilée depuis ce changement).
 
 ## Schéma de câblage et photos
 

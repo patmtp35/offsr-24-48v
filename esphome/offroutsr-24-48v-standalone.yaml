@@ -32,7 +32,7 @@ substitutions:
   projectname: "Pat.OffSrT"
   appversion: "2.8-standalone"
 
-  log_level: "VERBOSE"
+  log_level: "INFO"   # VERBOSE sature le journal (écran I2C) et ne compile pas avec le fork victron_ble ci-dessous
   baud_ratelog: "0"
 
   # ===== A REMPLIR (ex-secrets.yaml, tout est ici maintenant) =====
@@ -138,7 +138,9 @@ external_components:
     refresh: 0s
 
   # Lecteur Bluetooth (protocole d'annonce) du SmartShunt Victron
-  - source: github://Fabian-Schmidt/esphome-victron_ble
+  # Fork corrigé pour ESPHome >= 2026.11 (str_snprintf supprimé). Compile avec log_level INFO/DEBUG ;
+  # en VERBOSE il reste un format_hex_pretty() à corriger dans victron_ble.cpp.
+  - source: github://Kendzione/esphome-victron_ble@b9c6358b72320fd89d54f4d52614ec6d53fe6849
     refresh: 0s
 
 ###################################
