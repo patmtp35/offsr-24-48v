@@ -92,7 +92,7 @@ substitutions:
 
 ## Variante : tension 12 / 24 / 48 V choisie à la volée
 
-Fichier : [`offroutsr-24-48v-standalone-runtime.yaml`](offroutsr-24-48v-standalone-runtime.yaml). L'ancienne version
+Fichier : [`offroutsr-12-24-48v-standalone-runtime.yaml`](offroutsr-12-24-48v-standalone-runtime.yaml). L'ancienne version
 (`offroutsr-24-48v-standalone.yaml`, tension fixée à la compilation par `battery_nominal`) est conservée telle quelle.
 
 La variante ajoute un sélecteur `<prefix>_battery_nominal` (12 V / 24 V / 48 V, mémorisé en flash) et utilise le composant
