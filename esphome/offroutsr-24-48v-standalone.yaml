@@ -1,7 +1,7 @@
 ##################################
 # V2.8-PROD ajout ecran oled
 # OffGrid Routeur STANDALONE (sans Home Assistant) — v2.8
-# Batterie 24 V ou 48 V (flag battery_nominal) + LSA (0–10 V via GP8403)
+# Batterie 12 V, 24 V ou 48 V (flag battery_nominal) + LSA (0–10 V via GP8403)
 # SmartShunt Victron lu en Bluetooth, PZEM-004T pour la puissance réelle
 ##################################
 # - Aucun !secret : tout se règle dans les substitutions en tête de fichier.
@@ -24,7 +24,7 @@ substitutions:
   i2c_frequency: "400kHz"
   oled_rotation: "180°"   # 0° / 90° / 180° / 270° (90/270 : portrait, texte à adapter)
 
-  # Tension nominale du pack : "24" ou "48" (choisit les seuils par défaut du routeur)
+  # Tension nominale du pack : "12", "24" ou "48" (choisit les seuils par défaut du routeur)
   battery_nominal: "24"
 
   device_description: "Prod Routeur Offgrid - ${battery_nominal} V + LSA - 100% standalone"
@@ -124,7 +124,7 @@ button:
 ###################################
 ### Composants externes (offsr patché en LOCAL + gp8403 de Seby)
 ###################################
-# offsr : version patchée 24/48 V (flag battery_nominal, bornes des seuils élargies à 20-64 V),
+# offsr : version patchée 12/24/48 V (flag battery_nominal, bornes des seuils élargies à 10-64 V),
 # fournie dans le dossier "components/offsr/" à côté de ce yaml (voir README.md).
 # L'original de Seby borne ces 3 seuils à 45-60 V (pack ~48 V) : inutilisable tel quel en 24 V.
 external_components:
@@ -220,7 +220,7 @@ offsr:
     battery_voltage_id: bv
     output_id: output_gp8403
     power_id: pzem_power
-    battery_nominal: ${battery_nominal}   # 24 ou 48 : seuils par défaut starting/charged/discharged
+    battery_nominal: ${battery_nominal}   # 12, 24 ou 48 : seuils par défaut starting/charged/discharged
 
 ###################################
 ### Binary sensors

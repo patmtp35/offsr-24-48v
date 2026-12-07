@@ -6,7 +6,7 @@ Ce dossier est **prêt à compiler** : il contient le composant `offsr` de SeByD
 ```
 esphome/
 ├── offroutsr-12-24-48v-standalone-runtime.yaml   # YAML PAR DÉFAUT : tension 12/24/48 V choisie dans l'interface
-├── offroutsr-24-48v-standalone.yaml              # ancienne version : 24 ou 48 V fixé à la compilation
+├── offroutsr-24-48v-standalone.yaml              # ancienne version : 12, 24 ou 48 V fixé à la compilation
 └── components/
     └── offsr/                         # composant de Seby (commit 12fb7b5) + patch 24/48 V
 ```
@@ -77,18 +77,19 @@ La police est téléchargée à la compilation (`gfonts://`) : il faut un accès
 
 ```yaml
 substitutions:
-  battery_nominal: "24"      # "24" ou "48"
+  battery_nominal: "24"      # "12", "24" ou "48"
 ```
 
 | `battery_nominal` | seuil `starting` | seuil `charged` | seuil `discharged` |
 |---|---|---|---|
 | `48` (défaut du composant) | 53,0 V | 55,8 V | 55,6 V |
 | `24` | 27,0 V | 28,0 V | 27,6 V |
+| `12` (valeurs **supposées**, à valider) | 13,2 V | 14,0 V | 13,8 V |
 
 - Le flag ne règle que les valeurs **par défaut**. Si l'ESP a déjà sauvegardé ces seuils en flash (premier démarrage,
   ou réglage fait dans l'interface web), la valeur sauvegardée garde la priorité : après un changement de flag,
   ressaisis les trois seuils une fois dans l'interface web.
-- Les curseurs couvrent 20 à 64 V.
+- Les curseurs couvrent 10 à 64 V (la version par défaut les resserre selon la tension choisie).
 - Les valeurs 24 V ont fonctionné sur un pack gel (test du 10/11/2026) mais restent des points de départ prudents : `charged` doit être
   la tension d'absorption de ton chargeur moins environ 0,2 V, et `starting` doit se placer au-dessus de la tension
   d'une batterie pleine au repos (~25,8 V). Mesure ton pack avant de t'y fier.

@@ -36,7 +36,7 @@ CONFIG_SCHEMA = (
           cv.Required(CONF_BATTERY_VOLTAGE_ID): cv.use_id(sensor.Sensor),     
           cv.Required(CONF_OUTPUT_ID): cv.use_id(output.FloatOutput),
           cv.Optional(CONF_POWER_ID): cv.use_id(sensor.Sensor),
-          cv.Optional(CONF_BATTERY_NOMINAL, default=48): cv.one_of(24, 48, int=True),
+          cv.Optional(CONF_BATTERY_NOMINAL, default=48): cv.one_of(12, 24, 48, int=True),
 		  # cv.Optional(CONF_OUTPUT_NEVER_ZERO, default=False): cv.boolean,
         }
     )

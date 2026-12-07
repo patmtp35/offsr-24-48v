@@ -3,7 +3,7 @@
 Patch minimal du composant ESPHome `offsr` de [SeByDocKy/myESPhome](https://github.com/SeByDocKy/myESPhome)
 pour l'utiliser avec une **batterie 12 V, 24 V ou 48 V**. Version par défaut : la tension se choisit **dans l'interface**
 (sélecteur mémorisé en flash, bornes des curseurs ajustées à la volée grâce à `api_resync` de Seby). L'ancienne version,
-tension fixée à la compilation (flag `battery_nominal`, 24 ou 48 V), est conservée.
+tension fixée à la compilation (flag `battery_nominal`, 12, 24 ou 48 V), est conservée.
 
 | Dossier | Contenu |
 |---|---|
@@ -32,14 +32,14 @@ Dans le composant d'origine, les seuils de tension batterie sont **bornés en du
 
 | Entité | Bornes d'origine | Défaut d'origine | Bornes patchées | Défaut patché (`battery_nominal: 24`) |
 |---|---|---|---|---|
-| `starting_battery_voltage` | 45–60 V | 53.0 V | 20–64 V | 27.0 V |
-| `charged_battery_voltage` | 50–60 V | 55.8 V | 20–64 V | 28.0 V |
-| `discharged_battery_voltage` | 45–60 V | 55.6 V | 20–64 V | 27.6 V |
+| `starting_battery_voltage` | 45–60 V | 53.0 V | 10–64 V | 27.0 V |
+| `charged_battery_voltage` | 50–60 V | 55.8 V | 10–64 V | 28.0 V |
+| `discharged_battery_voltage` | 45–60 V | 55.6 V | 10–64 V | 27.6 V |
 
-Sur un 24 V, les curseurs ne peuvent donc pas descendre sous 45 V. Le patch élargit les bornes à 20–64 V
+Sur un 24 V, les curseurs ne peuvent donc pas descendre sous 45 V. Le patch élargit les bornes à 10–64 V
 (les deux tensions tiennent sur le même curseur) et choisit les défauts avec le flag `battery_nominal` (voir plus bas).
 Les bornes sont dans `components/offsr/number/__init__.py`, les défauts C++ dans `components/offsr/offsr.h`.
-Dans la version par défaut (tension choisie à la volée), ces bornes de 20–64 V sont ensuite resserrées à l'exécution selon la tension choisie.
+Dans la version par défaut (tension choisie à la volée), ces bornes de 10–64 V sont ensuite resserrées à l'exécution selon la tension choisie.
 
 Les consignes en ampères (`charging/absorbing/floating_setpoint`) ne sont pas liées à la tension et ne sont pas modifiées.
 
@@ -49,7 +49,7 @@ Le patch ajoute une option au composant `offsr`, sans changer le comportement pa
 
 ```yaml
 substitutions:
-  battery_nominal: "24"      # "24" ou "48"
+  battery_nominal: "24"      # "12", "24" ou "48"
 
 offsr:
   - id: my_offsr1
@@ -61,6 +61,7 @@ offsr:
 |---|---|---|---|
 | `48` (défaut) | 53.0 V | 55.8 V | 55.6 V |
 | `24` | 27.0 V | 28.0 V | 27.6 V |
+| `12` (valeurs **supposées**, à valider) | 13.2 V | 14.0 V | 13.8 V |
 
 **Piège :** ce flag ne fixe que les valeurs **par défaut**. Si les seuils ont déjà été sauvegardés en flash par le routeur
 (première utilisation, ou réglage fait depuis l'interface web), cette valeur sauvegardée reste prioritaire. Après un
