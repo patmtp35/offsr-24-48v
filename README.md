@@ -40,8 +40,10 @@ défauts des seuils) et élargit les bornes des trois seuils de 50–60 V à 10�
   le commit amont). À compiler et à essayer sur banc avant de lui confier une charge.
 - Le patch est pris sur un autre commit que celui d'`offsr` : `bioffsr` a été entièrement réécrit (une classe par plateforme), le patch `offsr` ne s'y applique pas.
 - Les seuils 12 V restent des valeurs **supposées** (comme pour `offsr`).
-- **Un seul PZEM pour deux charges** : le redémarrage thermostat (`thermostat_cut`) agit sur la demande commune. Le PZEM doit mesurer la somme
-  des deux charges (arrivée commune avant les deux relais) ; sinon un thermostat ouvert sur la charge mesurée forcerait aussi l'autre sortie au niveau `output_restart`.
+- **Deux PZEM (un par charge, comme dans le boîtier à trois modules)** : `bioffsr` n'accepte qu'un seul `power_id` et applique le redémarrage
+  thermostat (`thermostat_cut`) à la demande commune des deux sorties. Le YAML lui donne donc la **somme** des deux PZEM (capteur `power_feedback_total`) :
+  coupure détectée seulement si les deux charges consomment moins de 2 W ; si un PZEM ne répond plus, la somme passe à NAN et la détection est suspendue.
+  **Deux PZEM neufs ont la même adresse Modbus (1)** : change celle du second (`pzem2_address`, 2 par défaut) avant de les mettre sur la même liaison.
 - **Gain de boucle** : à chaque mesure de courant, la demande varie de `0,001 × coeff_multiplier × kp × erreur`, et le courant batterie réagit de
   `(puissance des sorties actives) / (tension batterie)` par unité de demande. À `weight` 0,5, les deux charges comptent ; à tension plus basse, le
   même gain `kp` donne une boucle plus nerveuse (12 V : 4 fois celle de 48 V pour les mêmes charges). Ordre de grandeur non mesuré : si la

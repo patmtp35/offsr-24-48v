@@ -127,7 +127,8 @@ tension ; au redémarrage, tes réglages en flash sont conservés. Toutes les va
 
 - Entités en plus de la version simple : curseur `weight` (0 = sortie 1 seule, 0,5 = défaut, 1 = sortie 2 seule), capteurs
   `output1_value` et `output2_value`, interrupteurs `output_never_zero`, `output1_enable` et `output2_enable`. L'écran OLED affiche les deux niveaux (`S1` / `S2`).
-- Le PZEM doit mesurer la **somme** des deux charges (voir le README principal) : le redémarrage thermostat agit sur la demande commune.
+- **Deux PZEM** sur la même liaison Modbus : PZEM 1 (adresse 1) pour la sortie 1, PZEM 2 (`pzem2_address`, 2 par défaut) pour la sortie 2.
+  `bioffsr` ne lit qu'une puissance : le YAML lui donne la somme (`power_feedback_total`). Deux PZEM neufs ont tous deux l'adresse 1 : change celle du second avant de les relier ensemble.
 - Sans charge sur le canal 1, mets `weight` à 0 : tu retrouves le comportement de la version à une sortie.
 - Le composant `bioffsr` est téléchargé depuis ce dépôt (`components: [bioffsr]`, même source Git que `offsr`).
 

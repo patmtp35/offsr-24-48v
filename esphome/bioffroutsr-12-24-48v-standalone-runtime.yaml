@@ -28,6 +28,9 @@ substitutions:
   i2c_frequency: "400kHz"
   oled_rotation: "180°"   # 0° / 90° / 180° / 270° (90/270 : portrait, texte à adapter)
 
+  # Adresse Modbus du PZEM 2 (le PZEM 1 garde l'adresse 1 d'usine) : à écrire une fois dans le PZEM, voir plus bas
+  pzem2_address: "2"
+
   # Tension nominale du pack : "12", "24" ou "48" (choix initial au premier démarrage ; ensuite le sélecteur
   # `${sensor_prefix}_battery_nominal` de l'interface prend le relais, 12 V compris)
   battery_nominal: "24"
@@ -229,12 +232,15 @@ fan:
       sorting_weight: 26
 
 ###################################
-### UART -> PZEM (RS485/Modbus) : puissance réelle injectée dans les charges,
+### UART -> 2 PZEM (Modbus, même liaison) : puissance réelle injectée dans chaque charge,
 ### utilisée pour détecter une coupure du thermostat mécanique.
-### ATTENTION (2 sorties, 1 seul PZEM) : bioffsr applique le redémarrage thermostat à la demande
-### commune des deux sorties. Le PZEM doit donc mesurer la somme des deux charges (arrivée commune
-### avant les deux relais) ; s'il ne mesure que la charge 1, un thermostat ouvert sur la charge 1
-### forcerait aussi la sortie 2 au niveau output_restart.
+### PZEM 1 = charge de la sortie 1 (LSA 1), adresse Modbus 1 ; PZEM 2 = charge de la sortie 2 (LSA 2),
+### adresse ${pzem2_address}. DEUX PZEM NEUFS ONT LA MÊME ADRESSE (1) : change celle du second AVANT de les
+### mettre sur la même liaison (un seul PZEM branché à la fois, écriture du registre 0x0002).
+### bioffsr n'accepte qu'UN `power_id` et applique le redémarrage thermostat à la demande commune des
+### deux sorties : on lui donne la SOMME des deux puissances (capteur `power_feedback_total`).
+### Thermostat coupé seulement quand les DEUX charges consomment moins de 2 W ; si un PZEM ne répond plus,
+### la somme passe à NAN et la détection est suspendue (pas de fausse coupure).
 ### (le SmartShunt, lui, n'est plus câblé : voir bloc Bluetooth ci-dessous)
 ###################################
 uart:
@@ -283,7 +289,7 @@ bioffsr:
     battery_voltage_id: bv
     output1_id: output_gp8403_1
     output2_id: output_gp8403_2
-    power_id: pzem_power
+    power_id: pzem_power_total   # somme des deux PZEM (voir plus bas)
     battery_nominal: ${battery_nominal}   # 12, 24 ou 48 : seuils par défaut starting/charged/discharged
 
 ###################################
@@ -376,6 +382,32 @@ sensor:
       unit_of_measurement: W
       accuracy_decimals: 1
       id: pzem_power
+
+  # PZEM 2 : charge de la sortie 2 (même liaison Modbus, adresse ${pzem2_address})
+  - platform: pzemac
+    address: ${pzem2_address}
+    modbus_id: modbus2
+    current:
+      name: ${sensor_prefix}_pzem2_current
+    power:
+      name: ${sensor_prefix}_power_feedback_2
+      unit_of_measurement: W
+      accuracy_decimals: 1
+      id: pzem_power_2
+
+  # Somme des deux charges : c'est elle que lit bioffsr (power_id) pour détecter la coupure thermostat.
+  # NAN si l'un des deux PZEM n'a pas de valeur : pas de fausse détection.
+  - platform: template
+    name: ${sensor_prefix}_power_feedback_total
+    id: pzem_power_total
+    unit_of_measurement: W
+    accuracy_decimals: 1
+    update_interval: 1s
+    lambda: |-
+      float a = id(pzem_power).state;
+      float b = id(pzem_power_2).state;
+      if (std::isnan(a) || std::isnan(b)) return NAN;
+      return a + b;
 
 ###################################
 ### SWITCHS OFFSR
@@ -569,7 +601,7 @@ display:
       float i = id(bc_smoothed).state;
       float o1 = id(out_val1).state;
       float o2 = id(out_val2).state;
-      float p = id(pzem_power).state;
+      float p = id(pzem_power_total).state;
       const char *etat;
       if (!id(activation).state) etat = "DESACTIVE";
       else if (id(manual_override).state) etat = "MANUEL";
