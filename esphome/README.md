@@ -76,6 +76,12 @@ Quatre lignes, rafraîchies chaque seconde :
 
 La police est téléchargée à la compilation (`gfonts://`) : il faut un accès internet sur la machine qui compile.
 
+**Icône de la charge** (versions `runtime` : `offroutsr-12-24-48v-…` et `bioffroutsr-12-24-48v-…`) : à droite, sous la ligne d'état, une icône de la charge
+(`charge: "radiateur"` ou `"ballon"` ; `charge_pmax` = puissance nominale en W). L'écran est **monochrome** : pas de dégradé bleu → rouge, le niveau de chauffe
+se lit au remplissage, proportionnel à la puissance mesurée / `charge_pmax` : cinq ailettes qui se remplissent pour le radiateur, une cuve qui se remplit du bas vers
+le haut pour le ballon. Version `bioffsr` : `charge1` / `charge1_pmax` (voie 1, PZEM 1, icône du haut) et `charge2` / `charge2_pmax` (voie 2, PZEM 2, icône du bas) ;
+les lignes de texte y sont raccourcies (`1:60% 2:60%`) pour laisser la place aux icônes, et la puissance affichée est la somme des deux charges.
+
 ## Flag 24 V / 48 V (ancienne version, tension fixée à la compilation)
 
 ```yaml

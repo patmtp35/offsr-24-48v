@@ -27,6 +27,9 @@ substitutions:
   oled_model: "SSD1306 128x64"
   i2c_frequency: "400kHz"
   oled_rotation: "180°"   # 0° / 90° / 180° / 270° (90/270 : portrait, texte à adapter)
+  # Charge raccordée, dessinée à droite sur l'écran : "radiateur" ou "ballon"
+  charge: "radiateur"
+  charge_pmax: "1500"     # puissance nominale de la charge (W) : l'icône est pleine à cette puissance
 
   # Tension nominale du pack : "12", "24" ou "48" (choix initial au premier démarrage ; ensuite le sélecteur
   # `${sensor_prefix}_battery_nominal` de l'interface prend le relais, 12 V compris)
@@ -526,6 +529,29 @@ display:
       float i = id(bc_smoothed).state;
       float out = id(out_val).state;
       float p = id(pzem_power).state;
+      const bool ballon = std::string("${charge}") == "ballon";
+      const float pmax = (float) ${charge_pmax};
+      // Icône de la charge. Écran MONOCHROME : pas de dégradé bleu -> rouge, le niveau de chauffe se lit
+      // au remplissage (radiateur : ailettes pleines, ballon : cuve qui se remplit) en fonction de pw / pnom.
+      auto icone = [&](int x, int y, bool bal, float pw, float pnom) {
+        float f = (std::isnan(pw) || pnom <= 0.0f) ? 0.0f : std::min(1.0f, std::max(0.0f, pw / pnom));
+        if (!bal) {
+          int n = (int) lroundf(f * 5.0f);
+          it.rectangle(x, y, 26, 21);
+          for (int k = 0; k < 5; k++) {
+            int fx = x + 3 + k * 4;
+            if (k < n) it.filled_rectangle(fx, y + 3, 3, 15);
+            else it.vertical_line(fx + 1, y + 3, 15);
+          }
+        } else {
+          int bx = x + 5;
+          int lvl = (int) lroundf(f * 17.0f);
+          it.vertical_line(bx + 4, y, 2);
+          it.vertical_line(bx + 11, y, 2);
+          it.rectangle(bx, y + 2, 16, 19);
+          if (lvl > 0) it.filled_rectangle(bx + 2, y + 20 - lvl, 12, lvl);
+        }
+      };
       const char *etat;
       if (!id(activation).state) etat = "DESACTIVE";
       else if (id(manual_override).state) etat = "MANUEL";
@@ -540,3 +566,4 @@ display:
       if (!std::isnan(p)) it.printf(0, 32, id(font_oled), "Puiss. : %.0f W", p);
       else it.printf(0, 32, id(font_oled), "Puiss. : --");
       if (!std::isnan(v) && !std::isnan(i)) it.printf(0, 48, id(font_oled), "%.1f V  %.1f A", v, i);
+      icone(102, 19, ballon, p, pmax);

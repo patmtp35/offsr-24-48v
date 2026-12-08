@@ -27,6 +27,11 @@ substitutions:
   oled_model: "SSD1306 128x64"
   i2c_frequency: "400kHz"
   oled_rotation: "180°"   # 0° / 90° / 180° / 270° (90/270 : portrait, texte à adapter)
+  # Charge de chaque voie, dessinée à droite sur l'écran (icône du haut = voie 1, du bas = voie 2) : "radiateur" ou "ballon"
+  charge1: "radiateur"
+  charge1_pmax: "1500"    # puissance nominale de la charge 1 (W) : icône pleine à cette puissance
+  charge2: "ballon"
+  charge2_pmax: "1200"    # puissance nominale de la charge 2 (W)
 
   # Adresse Modbus du PZEM 2 (le PZEM 1 garde l'adresse 1 d'usine) : à écrire une fois dans le PZEM, voir plus bas
   pzem2_address: "2"
@@ -602,6 +607,33 @@ display:
       float o1 = id(out_val1).state;
       float o2 = id(out_val2).state;
       float p = id(pzem_power_total).state;
+      float pz1 = id(pzem_power).state;
+      float pz2 = id(pzem_power_2).state;
+      const bool ballon1 = std::string("${charge1}") == "ballon";
+      const bool ballon2 = std::string("${charge2}") == "ballon";
+      const float pmax1 = (float) ${charge1_pmax};
+      const float pmax2 = (float) ${charge2_pmax};
+      // Icône de la charge. Écran MONOCHROME : pas de dégradé bleu -> rouge, le niveau de chauffe se lit
+      // au remplissage (radiateur : ailettes pleines, ballon : cuve qui se remplit) en fonction de pw / pnom.
+      auto icone = [&](int x, int y, bool bal, float pw, float pnom) {
+        float f = (std::isnan(pw) || pnom <= 0.0f) ? 0.0f : std::min(1.0f, std::max(0.0f, pw / pnom));
+        if (!bal) {
+          int n = (int) lroundf(f * 5.0f);
+          it.rectangle(x, y, 26, 21);
+          for (int k = 0; k < 5; k++) {
+            int fx = x + 3 + k * 4;
+            if (k < n) it.filled_rectangle(fx, y + 3, 3, 15);
+            else it.vertical_line(fx + 1, y + 3, 15);
+          }
+        } else {
+          int bx = x + 5;
+          int lvl = (int) lroundf(f * 17.0f);
+          it.vertical_line(bx + 4, y, 2);
+          it.vertical_line(bx + 11, y, 2);
+          it.rectangle(bx, y + 2, 16, 19);
+          if (lvl > 0) it.filled_rectangle(bx + 2, y + 20 - lvl, 12, lvl);
+        }
+      };
       const char *etat;
       if (!id(activation).state) etat = "DESACTIVE";
       else if (id(manual_override).state) etat = "MANUEL";
@@ -611,8 +643,10 @@ display:
       else if (!std::isnan(p) && p >= 5.0f) etat = "ROUTAGE ACTIF";
       else etat = "VEILLE";
       it.printf(0, 0, id(font_oled), "%s", etat);
-      if (!std::isnan(o1) && !std::isnan(o2)) it.printf(0, 16, id(font_oled), "S1 %.0f%%  S2 %.0f%%", o1 * 100.0f, o2 * 100.0f);
+      if (!std::isnan(o1) && !std::isnan(o2)) it.printf(0, 16, id(font_oled), "1:%.0f%% 2:%.0f%%", o1 * 100.0f, o2 * 100.0f);
       else it.printf(0, 16, id(font_oled), "Sorties : --");
       if (!std::isnan(p)) it.printf(0, 32, id(font_oled), "Puiss. : %.0f W", p);
       else it.printf(0, 32, id(font_oled), "Puiss. : --");
       if (!std::isnan(v) && !std::isnan(i)) it.printf(0, 48, id(font_oled), "%.1f V  %.1f A", v, i);
+      icone(102, 17, ballon1, pz1, pmax1);
+      icone(102, 41, ballon2, pz2, pmax2);
