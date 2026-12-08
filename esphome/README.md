@@ -7,8 +7,10 @@ Ce dossier est **prêt à compiler** : il contient le composant `offsr` de SeByD
 esphome/
 ├── offroutsr-12-24-48v-standalone-runtime.yaml   # YAML PAR DÉFAUT : tension 12/24/48 V choisie dans l'interface
 ├── offroutsr-24-48v-standalone.yaml              # ancienne version : 12, 24 ou 48 V fixé à la compilation
+├── bioffroutsr-12-24-48v-standalone-runtime.yaml # version à DEUX sorties (bioffsr), tension 12/24/48 V à la volée
 └── components/
-    └── offsr/                         # composant de Seby (commit 12fb7b5) + patch 24/48 V
+    ├── offsr/                         # composant de Seby (commit 12fb7b5) + patch 24/48 V
+    └── bioffsr/                       # composant de Seby (commit dcbbcb9, 07/12/2026) + patch 12/24/48 V
 ```
 
 Le composant est identique, octet pour octet, à `SeByDocKy/myESPhome` au commit `12fb7b5` (25/10/2026)
@@ -112,6 +114,22 @@ tension ; au redémarrage, tes réglages en flash sont conservés. Toutes les va
 - Cette version utilise `log_level: "INFO"` et le fork `Kendzione/esphome-victron_ble` (épinglé sur un commit) :
   la source `Fabian-Schmidt/esphome-victron_ble` ne compile plus avec ESPHome 2026.11 (`str_snprintf` supprimé).
   Avec `log_level: "VERBOSE"`, le fork échoue encore sur un `format_hex_pretty()` du fichier `victron_ble.cpp`.
+
+## Version à deux sorties : `bioffsr`
+
+`bioffroutsr-12-24-48v-standalone-runtime.yaml` : même base que la version par défaut, mais avec le composant `bioffsr` de Seby
+(deux sorties réparties par `weight`). Même sélecteur 12 / 24 / 48 V à la volée. **Non compilé, non testé sur matériel.**
+
+| Sortie | Canal GP8403 | Entité de commande manuelle |
+|---|---|---|
+| `output1` | 0 | `${sensor_prefix}_manual_power_1` |
+| `output2` | 1 | `${sensor_prefix}_manual_power_2` |
+
+- Entités en plus de la version simple : curseur `weight` (0 = sortie 1 seule, 0,5 = défaut, 1 = sortie 2 seule), capteurs
+  `output1_value` et `output2_value`, interrupteurs `output_never_zero`, `output1_enable` et `output2_enable`. L'écran OLED affiche les deux niveaux (`S1` / `S2`).
+- Le PZEM doit mesurer la **somme** des deux charges (voir le README principal) : le redémarrage thermostat agit sur la demande commune.
+- Sans charge sur le canal 1, mets `weight` à 0 : tu retrouves le comportement de la version à une sortie.
+- Le composant `bioffsr` est téléchargé depuis ce dépôt (`components: [bioffsr]`, même source Git que `offsr`).
 
 ## Logique de régulation (à connaître avant de régler)
 

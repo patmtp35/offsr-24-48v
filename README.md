@@ -3,13 +3,15 @@
 Patch minimal du composant ESPHome `offsr` de [SeByDocKy/myESPhome](https://github.com/SeByDocKy/myESPhome)
 pour l'utiliser avec une **batterie 12 V, 24 V ou 48 V**. Version par défaut : la tension se choisit **dans l'interface**
 (sélecteur mémorisé en flash, bornes des curseurs ajustées à la volée grâce à `api_resync` de Seby). L'ancienne version,
-tension fixée à la compilation (flag `battery_nominal`, 12, 24 ou 48 V), est conservée.
+tension fixée à la compilation (flag `battery_nominal`, 12, 24 ou 48 V), est conservée. Le même principe est décliné pour
+`bioffsr`, la version à **deux sorties** de Seby (section plus bas).
 
 | Dossier | Contenu |
 |---|---|
-| [`esphome/`](esphome/README.md) | **À utiliser tel quel** : composant `offsr` déjà patché + YAML complet + mode d'emploi. YAML par défaut : `offroutsr-12-24-48v-standalone-runtime.yaml` (tension choisie à la volée) ; ancienne version : `offroutsr-24-48v-standalone.yaml` (24 ou 48 V fixé à la compilation) |
-| `patches/offsr-24-48v.patch` | le patch seul, appliqué sur le commit `12fb7b5` de Seby |
-| `apply.sh` | clone Seby, applique le patch, produit `build/components/offsr` |
+| [`esphome/`](esphome/README.md) | **À utiliser tel quel** : composants `offsr` et `bioffsr` déjà patchés + YAML complets + mode d'emploi. YAML par défaut : `offroutsr-12-24-48v-standalone-runtime.yaml` (tension choisie à la volée) ; ancienne version : `offroutsr-24-48v-standalone.yaml` (24 ou 48 V fixé à la compilation) ; deux sorties : `bioffroutsr-12-24-48v-standalone-runtime.yaml` |
+| `patches/offsr-24-48v.patch` | le patch `offsr` seul, appliqué sur le commit `12fb7b5` de Seby |
+| `patches/bioffsr-12-24-48v.patch` | le patch `bioffsr` seul, appliqué sur le commit `dcbbcb9` de Seby |
+| `apply.sh` | clone Seby, applique chaque patch sur son commit, produit `build/components/offsr` et `build/components/bioffsr` |
 | [`boitier3d/`](boitier3d/README.md) | boîtier imprimé en 3D (OpenSCAD) |
 
 > Tout le mérite du composant revient à SeByDocKy. Voir la section *Licence* sur la provenance du code.
@@ -24,6 +26,27 @@ au redémarrage, tes réglages en flash sont conservés. Détails, limites et va
 - Testée le 07/12/2026 (ESPHome 2026.11.2) : bascule des trois modes, bornes ajustées, seuils conservés après redémarrage.
 - Les seuils **12 V sont des valeurs supposées** : à valider avec ta batterie.
 - Chaque changement de tension déconnecte l'API quelques secondes : change-la routage désactivé.
+
+## Version à deux sorties : `bioffsr` (12 / 24 / 48 V choisi dans l'interface)
+
+Seby a réécrit `bioffsr` le 07/12/2026 (commit `dcbbcb9`) : même régulation que `offsr`, mais **deux sorties** (`output1`, `output2`)
+réparties par un curseur `weight` (0 = sortie 1 seule, 0,5 = les deux au même niveau, 1 = sortie 2 seule). Le même principe que ci-dessus
+lui est appliqué : le patch [`patches/bioffsr-12-24-48v.patch`](patches/bioffsr-12-24-48v.patch) ajoute `battery_nominal` (12 / 24 / 48 V,
+défauts des seuils) et élargit les bornes des trois seuils de 50–60 V à 10–64 V ; le YAML
+[`esphome/bioffroutsr-12-24-48v-standalone-runtime.yaml`](esphome/bioffroutsr-12-24-48v-standalone-runtime.yaml) reprend le sélecteur
+12 / 24 / 48 V à la volée (`api_resync`), avec GP8403 canal 0 pour la sortie 1 et canal 1 pour la sortie 2.
+
+- **Non testé sur matériel** et **non compilé** : le contrôle a été statique (YAML, identifiants, clés de chaque plateforme, patch rejoué sur
+  le commit amont). À compiler et à essayer sur banc avant de lui confier une charge.
+- Le patch est pris sur un autre commit que celui d'`offsr` : `bioffsr` a été entièrement réécrit (une classe par plateforme), le patch `offsr` ne s'y applique pas.
+- Les seuils 12 V restent des valeurs **supposées** (comme pour `offsr`).
+- **Un seul PZEM pour deux charges** : le redémarrage thermostat (`thermostat_cut`) agit sur la demande commune. Le PZEM doit mesurer la somme
+  des deux charges (arrivée commune avant les deux relais) ; sinon un thermostat ouvert sur la charge mesurée forcerait aussi l'autre sortie au niveau `output_restart`.
+- **Gain de boucle** : à chaque mesure de courant, la demande varie de `0,001 × coeff_multiplier × kp × erreur`, et le courant batterie réagit de
+  `(puissance des sorties actives) / (tension batterie)` par unité de demande. À `weight` 0,5, les deux charges comptent ; à tension plus basse, le
+  même gain `kp` donne une boucle plus nerveuse (12 V : 4 fois celle de 48 V pour les mêmes charges). Ordre de grandeur non mesuré : si la
+  sortie oscille, baisse `kp` ou passe `coeff_multiplier` à 0,1.
+- Le curseur `weight` et la sortie 2 sans charge branchée : sans rien sur le canal 1, mets `weight` à 0 pour retrouver le comportement d'`offsr`.
 
 ## Pourquoi un patch
 
@@ -167,6 +190,7 @@ pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
   `ki = 0` et `kd = 0`.
 - Détection `thermostat_cut` non testée avec un vrai ballon à thermostat.
 - Version par défaut (tension à la volée) : bascule testée le 07/12/2026 ; régulation à tester sur batterie 48 V réelle le 08/12/2026.
+- Version `bioffsr` (deux sorties) : ni compilée ni essayée sur matériel ; seul le contrôle statique a été fait.
 
 
 ## Licence
@@ -174,8 +198,8 @@ pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
 MIT, sur l'ensemble du dépôt :
 
 - le patch, le YAML, la documentation et le boîtier 3D : MIT, Copyright (c) 2026 PFU (fichier `LICENSE`) ;
-- le composant `esphome/components/offsr/` (code de SeByDocKy, copie du commit `12fb7b5` + patch) : MIT, Copyright (c) 2026 e-2-nomy
-  (fichier `esphome/components/offsr/LICENSE`, repris du dépôt amont [myESPhome](https://github.com/SeByDocKy/myESPhome),
+- les composants `esphome/components/offsr/` (code de SeByDocKy, copie du commit `12fb7b5` + patch) et `esphome/components/bioffsr/` (copie du commit `dcbbcb9` + patch) : MIT, Copyright (c) 2026 e-2-nomy
+  (fichiers `esphome/components/offsr/LICENSE` et `esphome/components/bioffsr/LICENSE`, repris du dépôt amont [myESPhome](https://github.com/SeByDocKy/myESPhome),
   qui a ajouté sa licence MIT le 28/10/2026).
 
 ## Commande manuelle de la puissance
