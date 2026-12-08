@@ -138,6 +138,13 @@ tension ; au redémarrage, tes réglages en flash sont conservés. Toutes les va
 - Sans charge sur le canal 1, mets `weight` à 0 : tu retrouves le comportement de la version à une sortie.
 - Le composant `bioffsr` est téléchargé depuis ce dépôt (`components: [bioffsr]`, même source Git que `offsr`).
 
+## Reporter une nouveauté dans un YAML déjà flashé (sans perdre ses réglages)
+
+Les YAML du dépôt contiennent des `A_REMPLIR` : les copier tels quels écrase tes valeurs (Wi-Fi, bindkey, MAC du SmartShunt). Pour reprendre une nouveauté
+(par exemple l'icône de la charge) dans ton YAML actuel : ajoute les nouvelles substitutions (`charge`, `charge_pmax`, ou `charge1`, `charge1_pmax`,
+`charge2`, `charge2_pmax`) et remplace le bloc `display:` par celui du dépôt. Il reste valable tant que tes identifiants (`bv`, `bc_smoothed`, `out_val`,
+`pzem_power`…) sont ceux du dépôt. Change une chose à la fois : compile et valide l'écran avant de toucher à la régulation.
+
 ## Logique de régulation (à connaître avant de régler)
 
 - **Cible de courant** selon la tension : sous `discharged` → `charging_setpoint` ; entre `discharged` et `charged`

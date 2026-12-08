@@ -12,7 +12,7 @@ tension fixée à la compilation (flag `battery_nominal`, 12, 24 ou 48 V), est c
 | `patches/offsr-24-48v.patch` | le patch `offsr` seul, appliqué sur le commit `12fb7b5` de Seby |
 | `patches/bioffsr-12-24-48v.patch` | le patch `bioffsr` seul, appliqué sur le commit `dcbbcb9` de Seby |
 | `apply.sh` | clone Seby, applique chaque patch sur son commit, produit `build/components/offsr` et `build/components/bioffsr` |
-| [`boitier3d/`](boitier3d/README.md) | boîtier imprimé en 3D (OpenSCAD) |
+| [`boitier3d/`](boitier3d/README.md) | boîtier imprimé en 3D (OpenSCAD), version une sortie. Le boîtier de `bioffsr` (trois modules coulissants : LSA 1, module central avec les deux PZEM, LSA 2) est **en conception, non finalisé** : il n'est pas dans ce dépôt |
 
 > Tout le mérite du composant revient à SeByDocKy. Voir la section *Licence* sur la provenance du code.
 
@@ -49,6 +49,14 @@ défauts des seuils) et élargit les bornes des trois seuils de 50–60 V à 10�
   même gain `kp` donne une boucle plus nerveuse (12 V : 4 fois celle de 48 V pour les mêmes charges). Ordre de grandeur non mesuré : si la
   sortie oscille, baisse `kp` ou passe `coeff_multiplier` à 0,1.
 - Le curseur `weight` et la sortie 2 sans charge branchée : sans rien sur le canal 1, mets `weight` à 0 pour retrouver le comportement d'`offsr`.
+
+## Écran OLED : icône de la charge
+
+Les deux YAML `runtime` (`offroutsr-12-24-48v-…` et `bioffroutsr-12-24-48v-…`) dessinent à droite, sous la ligne d'état, une icône de la charge :
+`charge: "radiateur"` ou `"ballon"` et `charge_pmax` (puissance nominale en W) dans les `substitutions:`. Version `bioffsr` : `charge1` / `charge2`
+et `charge1_pmax` / `charge2_pmax`, une icône par voie, l'une sous l'autre. L'écran est **monochrome** : pas de dégradé bleu → rouge ; le niveau de
+chauffe se lit au remplissage (ailettes du radiateur, cuve du ballon), proportionnel à la puissance mesurée / `charge_pmax`. L'ancienne version à
+tension fixe n'a pas cette icône. Détails et mise en page : [`esphome/README.md`](esphome/README.md). **Écran non compilé à ce jour** (mise en page vérifiée sur un aperçu seulement).
 
 ## Pourquoi un patch
 
@@ -165,7 +173,7 @@ PZEM nu, module 230 V → USB fixé sur la plaque de séparation, LSA-H3P40YB su
 ## Matériel testé
 
 ESP32 DevKit (esp32dev) · DFRobot Gravity GP8403/GP8413 (DAC I2C 0-10 V) · Loncont LSA-H3P40YB
-(SSR à commande analogique 0-10 V) · PZEM-004T V4.0 (TTL) · SmartShunt Victron lu **en Bluetooth**
+(SSR à commande analogique 0-10 V ; deux pour `bioffsr`) · PZEM-004T V4.0 (TTL ; deux pour `bioffsr`) · SmartShunt Victron lu **en Bluetooth**
 (`esphome-victron_ble`, fork `Kendzione` épinglé pour ESPHome ≥ 2026.11) au lieu de l'UART.
 Écran OLED 0,96" 128×64 I2C (marquage JMD0.96C, SSD1306 probable, adresse 0x3C) · dissipateur aluminium 110 × 75 mm
 pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
@@ -192,7 +200,8 @@ pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
   `ki = 0` et `kd = 0`.
 - Détection `thermostat_cut` non testée avec un vrai ballon à thermostat.
 - Version par défaut (tension à la volée) : bascule testée le 07/12/2026 ; régulation à tester sur batterie 48 V réelle le 08/12/2026.
-- Version `bioffsr` (deux sorties) : ni compilée ni essayée sur matériel ; seul le contrôle statique a été fait.
+- Version `bioffsr` (deux sorties) : ni compilée ni essayée sur matériel ; seul le contrôle statique a été fait. Elle suppose deux PZEM (adresses Modbus différentes) et la voie 2 câblée sur le canal 1 du GP8403.
+- Icône de la charge sur l'écran (versions `runtime`) : non compilée.
 
 
 ## Licence
