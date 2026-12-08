@@ -56,7 +56,7 @@ Les deux YAML `runtime` (`offroutsr-12-24-48v-…` et `bioffroutsr-12-24-48v-…
 `charge: "radiateur"` ou `"ballon"` et `charge_pmax` (puissance nominale en W) dans les `substitutions:`. Version `bioffsr` : `charge1` / `charge2`
 et `charge1_pmax` / `charge2_pmax`, une icône par voie, l'une sous l'autre. L'écran est **monochrome** : pas de dégradé bleu → rouge ; le niveau de
 chauffe se lit au remplissage (ailettes du radiateur, cuve du ballon), proportionnel à la puissance mesurée / `charge_pmax`. L'ancienne version à
-tension fixe n'a pas cette icône. Détails et mise en page : [`esphome/README.md`](esphome/README.md). **Écran non compilé à ce jour** (mise en page vérifiée sur un aperçu seulement).
+tension fixe n'a pas cette icône. Détails et mise en page : [`esphome/README.md`](esphome/README.md). **Validée sur matériel le 08/12/2026 pour `offsr` (radiateur).** Les deux icônes de `bioffsr` n'ont pas été compilées (mise en page vérifiée sur un aperçu seulement).
 
 ## Pourquoi un patch
 
@@ -201,7 +201,7 @@ pour le LSA (détails dans [`esphome/README.md`](esphome/README.md)).
 - Détection `thermostat_cut` non testée avec un vrai ballon à thermostat.
 - Version par défaut (tension à la volée) : bascule testée le 07/12/2026 ; régulation à tester sur batterie 48 V réelle le 08/12/2026.
 - Version `bioffsr` (deux sorties) : ni compilée ni essayée sur matériel ; seul le contrôle statique a été fait. Elle suppose deux PZEM (adresses Modbus différentes) et la voie 2 câblée sur le canal 1 du GP8403.
-- Icône de la charge sur l'écran (versions `runtime`) : non compilée.
+- Icône de la charge : validée sur `offsr` (radiateur, 08/12/2026) ; ballon et version `bioffsr` (deux icônes) non essayés.
 
 
 ## Licence
